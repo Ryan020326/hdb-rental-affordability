@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Where Should I Live? · HDB Rental Affordability in Singapore</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="site-head">
+        <div class="head-main">
+          <p class="eyebrow">SUTD / 02.532 / Group 6</p>
+          <h1>Where should I live?</h1>
+          <p class="lede">Explore Singapore’s 2025 HDB whole-flat rents. See how many approved leases fit your monthly budget.</p>
+        </div>
+        <div class="theme-wrap">
+          <span class="f-label" id="themeLabel">Appearance</span>
+          <div class="seg" id="themeSeg" role="group" aria-labelledby="themeLabel">
+            <button data-theme="light">Light</button><button data-theme="dark">Dark</button><button data-theme="system">System</button>
+          </div>
+        </div>
+      </header>
+      <section class="storybar" id="storybar" aria-label="Story mode"><div class="storybar-head">
+          <div class="seg" id="modeSeg" role="group" aria-label="Navigation mode">
+            <button id="storyBtn" aria-pressed="false">Guided story</button><button id="exploreBtn" aria-pressed="true">Explore freely</button>
+          </div>
+          <span class="sub" id="storyProgress" aria-live="polite"></span>
+        </div>
+        <div class="storypanel" id="storypanel" hidden><div class="story-step">
+            <span id="chNum" hidden></span>
+            <h3 id="chTitle" tabindex="-1"></h3>
+            <p id="chText" aria-live="polite"></p>
+            <small class="sampleKey" hidden>* Fewer than 30 leases</small>
+            <div class="story-nav" id="chNav" role="group" aria-label="Jump to a story chapter"></div>
+          </div>
+          <div class="story-actions">
+            <button class="btn ghost" id="chPrev">← Previous</button><button class="btn" id="chNext">Next →</button>
+            <button class="btn" id="chExplore" hidden>Start Exploring</button><button class="btn ghost" id="chRestart" hidden>↺ Restart Story</button>
+            <button class="btn ghost" id="chExit">Exit guide</button>
+          </div>
+        </div>
+      </section>
+      <section class="filters" aria-label="Filters"><div>
+          <label class="f-label" for="budget">Monthly budget</label><div class="budget-row">
+            <span class="budget-val num" id="budgetVal">S$3,300 <small>/mo</small></span>
+            <input type="range" id="budget" min="2000" max="6000" step="50" value="3300" aria-describedby="budgetVal">
+        </div></div>
+        <div><span class="f-label" id="ftLabel">Flat type</span><div class="seg" id="flatSeg" role="group" aria-labelledby="ftLabel"></div></div>
+        <div><span class="f-label" id="qLabel">Quarter</span><div class="seg" id="qSeg" role="group" aria-labelledby="qLabel"></div></div>
+        <div class="presets" id="presetRow" role="group" aria-label="Renter scenario presets">
+          <span class="f-label">Quick scenarios</span>
+          <button data-flat="3-RM" data-budget="3000" data-qi="3">Single / couple · 3-room · S$3,000</button>
+          <button data-flat="4-RM" data-budget="3300" data-qi="3">Small family · 4-room · S$3,300</button>
+          <button data-flat="4-RM" data-budget="3800" data-qi="3">Roomier budget · 4-room · S$3,800</button>
+          <button data-flat="5-RM" data-budget="4300" data-qi="3">Larger flat · 5-room · S$4,300</button>
+        </div>
+      </section>
+      <div class="main"><section class="card" aria-label="Map" id="mapCard">
+          <div class="card-head"><h2>Map · <span id="mapTitle"></span></h2><span class="sub">Click a town for its trend · hover for values · multi-select in comparison mode</span></div>
+          <div class="map-tools">
+            <div class="seg mini" id="mapModeSeg" role="group" aria-label="Map colour mode">
+              <button data-mode="median" aria-pressed="true">Median rent</button><button data-mode="coverage" aria-pressed="false">Budget coverage</button>
+            </div>
+            <div class="layers" role="group" aria-label="Map layers">
+              <span class="f-label">Layers</span>
+              <button id="layerMrt" aria-pressed="false">MRT / LRT</button><button id="layerHawker" aria-pressed="false">Hawker centres</button>
+              <button id="layerUni" aria-pressed="false">Universities</button>
+            </div>
+            <div class="zoom-tools" role="group" aria-label="Map view">
+              <button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">－</button>
+              <button id="zoomReset" aria-label="Reset map view">Reset view</button>
+            </div>
+          </div>
+          <label id="stationRow" hidden>Find a station <select id="stationPick"></select></label>
+          <p class="sub">Drag or use arrow keys to pan. Zoom with + or − to see more labels. * Fewer than 30 leases.</p>
+          <div class="map-box" id="mapBox">
+            <svg id="map" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -" role="group" aria-label="Map of Singapore planning areas"></svg>
+            <div class="tip" id="tip" role="tooltip" hidden></div>
+          </div>
+          <div id="placeDetail" hidden></div><div class="legend" id="legend"></div>
+          <p class="map-note">Boundaries approximate HDB towns. Find Central and Kallang/Whampoa in the ranking. Layers show up to five nearby stations and five hawker centres per selected town, plus matches near a chosen station. Distances are straight-line.</p>
+        </section>
+        <section class="card" aria-label="Ranking"><div class="card-head">
+            <h2>Area ranking</h2>
+            <div class="seg mini" id="rankSeg" role="group" aria-label="Rank by">
+              <button data-rank="rent" data-definition="Lowest published median first.">Rent</button>
+              <button data-rank="coverage" data-definition="Share of approved leases at or below budget.">Coverage</button>
+              <button data-rank="growth" data-definition="Change in published median from Q1 to Q4.">Q1 → Q4</button>
+              <button data-rank="qoq" data-definition="Change in published median since the previous quarter.">QoQ</button>
+              <button data-rank="volume" data-definition="Approved leases for this flat type across all four quarters.">Leases</button>
+          </div></div>
+          <div class="rank-options"><label class="chk"><input type="checkbox" id="onlyBudget"><span>Only towns with a median at or below budget</span></label>
+            <span class="sub" id="rankDef"></span></div>
+          <p class="count" id="count"></p>
+          <div class="list" id="list" role="listbox" aria-multiselectable="true" aria-label="Town ranking"></div>
+      </section></div>
+      <section class="card" aria-label="Trend comparison" id="trendCard">
+        <div class="card-head">
+          <h2>Quarterly trend · 2025</h2>
+          <div class="head-tools"><span class="sub" id="trendSub"></span>
+            <div class="seg mini" id="ySeg" role="group" aria-label="Y-axis range">
+              <button data-y="budget">With budget</button><button data-y="rent">Rent only</button>
+        </div></div></div>
+        <div id="trendBody"></div>
+      </section>
+      <section class="card" aria-label="Rental distribution" id="distCard">
+        <div class="card-head">
+          <h2>Rental distribution · <span id="distTitle"></span></h2>
+          <div class="head-tools"><span class="sub" id="distSub"></span>
+            <div class="seg mini" id="distModeSeg" role="group" aria-label="Histogram value">
+              <button data-dist="count" aria-pressed="false">Leases</button><button data-dist="share" aria-pressed="true">Share %</button>
+        </div></div></div>
+        <div id="distBody"></div><p class="sub note" id="distNote"></p>
+      </section>
+      <section class="card whatif" id="whatifCard" aria-label="What-if budget simulation">
+        <div class="card-head"><h2>What if you changed your budget?</h2><span class="sub">Explore against real 2025 approved leases</span></div>
+        <div class="wi-body"><div class="wi-controls">
+            <div class="wi-budget-pair">
+              <div class="wi-budget"><span class="f-label">Original budget <span class="sub">(main filter)</span></span><span class="wi-orig num" id="wiOriginal">S$3,300</span></div>
+              <div class="wi-budget"><label class="f-label" for="wiInput">Simulated budget</label><input type="number" id="wiInput" min="2000" max="6000" step="50" value="3400" inputmode="numeric" aria-describedby="wiScope"></div>
+            </div>
+            <input type="range" id="wiSlider" min="2000" max="6000" step="50" value="3400" aria-label="Simulated monthly budget">
+            <div class="wi-row">
+              <button class="btn ghost" id="wiMinus50">−50</button><button class="btn ghost" id="wiMinus100">−100</button>
+              <button class="btn ghost" id="wiPlus50">+50</button><button class="btn ghost" id="wiPlus100">+100</button>
+              <button class="btn ghost" id="wiReset">Reset to original</button>
+          </div></div>
+          <div class="wi-readout" id="wiReadout"></div>
+        </div>
+        <p class="sub note" id="wiScope">Try a budget from S$2,000 to S$6,000 in S$50 steps. The main filter stays unchanged.</p>
+      </section>
+      <section class="card" id="curveCard"><div class="card-head"><h2>How much rent would cover more leases?</h2></div>
+        <div id="curve"></div>
+      </section>
+      <section class="card" id="heatCard"><div class="card-head"><h2>Where does my budget work?</h2></div>
+        <div class="heat-intro">
+          <p class="sub" id="heatCaption"></p>
+          <span class="heat-hint sub">Scroll sideways for more flat types.</span>
+          <span class="heat-scale sub" aria-label="Coverage scale from zero to one hundred percent">0% <i aria-hidden="true"></i> 100%</span>
+        </div>
+        <div id="heat" aria-describedby="heatCaption"></div>
+        <div class="heat-inspector">
+          <p id="cellReadout" role="status" aria-atomic="true"></p>
+          <button class="btn ghost" id="focusCharts" hidden>Focus in charts</button>
+        </div>
+      </section>
+      <section class="card" aria-label="Multi-dimensional comparison" id="profileCard">
+        <div class="card-head"><h2>Area profile · side by side</h2><span class="sub">Compare the same metrics across selected areas (up to 4)</span></div>
+        <div id="profileBody"></div>
+      </section>
+      <section class="card" aria-label="Area notes and reviews" id="reviewCard">
+        <div class="card-head"><h2>My area notes</h2><span class="sub" id="rvCount"></span></div>
+        <div class="rv-layout"><div class="rv-side">
+            <label class="f-label" for="rvTown">Area</label><select class="rv-input" id="rvTown"></select>
+            <div class="rv-summary" id="rvSummary"></div>
+            <div class="rv-form">
+              <span class="f-label">Leave a note about this area</span>
+              <input class="rv-input" id="rvWho" maxlength="30" aria-label="Name or nickname" placeholder="Name or nickname">
+              <div class="rv-row"><select class="rv-input" id="rvAspect" aria-label="Aspect"></select>
+                <select class="rv-input" id="rvStars" aria-label="Rating"></select></div>
+              <textarea class="rv-input" id="rvText" maxlength="280" rows="3" aria-label="Area note, at least five characters" placeholder="What should a newcomer know about living here?"></textarea>
+              <button class="btn" id="rvAdd">Save note</button>
+          </div></div>
+          <div><div class="rv-filters" id="rvFilters" role="group" aria-label="Filter notes by aspect"></div>
+            <div class="rv-list" id="rvList"></div></div></div>
+        <p class="sub note" role="status" id="rvStatus">Personal notes stay in this browser. Illustrative examples are fictional and excluded from ratings.</p>
+      </section>
+      <details class="card method" id="rationale"><summary>Design rationale</summary>
+        <p>Students sharing a whole flat and young professionals can use a household budget to answer three questions. Where should I look? How much would a higher budget help? Which towns fit my daily routine?</p>
+        <div class="scrollTable" tabindex="0"><table><thead><tr><th>Decision</th><th>Design choice</th><th>Alternative considered</th></tr></thead><tbody>
+              <tr><td>Find towns</td><td>The map shows location. Ranked bars make close values easier to compare.</td><td>A map alone makes small differences hard to see.</td></tr>
+              <tr><td>Compare flat types</td><td>The heatmap puts all types on one scale. Stripes warn about small samples.</td><td>Separate rankings require repeated switching.</td></tr>
+              <tr><td>Compare rents</td><td>Shared histogram scales show clusters. The trend band shows the middle half of rents.</td><td>A single median hides the spread.</td></tr>
+              <tr><td>Set a budget</td><td>The step curve shows thresholds. Trial bars keep the original budget visible.</td><td>Replacing the original value makes people remember it.</td></tr>
+              <tr><td>Check daily routines</td><td>Station circles and side-by-side profiles let renters weigh food and transport themselves.</td><td>A single score assumes everyone has the same priorities.</td></tr>
+              <tr><td>Work through all three</td><td>A guided example introduces the charts. Free exploration lets renters try their own circumstances.</td><td>A fixed story limits follow-up questions.</td></tr>
+        </tbody></table></div>
+      </details>
+      <details class="card method" id="methodCard">
+        <summary>Data &amp; Methodology <span class="sub">— sources, calculations and limitations</span></summary>
+        <div id="methodBody"><div class="method-body-grid">
+            <div><h3>Data sources &amp; time range</h3><p>HDB Median Rent by Town and Flat Type and Renting Out of Flats, Jan–Dec 2025. SingStat Census 2020, URA Master Plan 2025 Planning Area Boundary, LTA MRT Station Exits and NEA Hawker Centres via data.gov.sg. Campus locations via OpenStreetMap Nominatim.</p></div>
+            <div><h3>Data cleaning</h3><p>The source has 39,099 approvals. We excluded 14 Tengah records outside the 26 comparison towns, leaving 39,085. Missing HDB medians (na or –) are not zeros. Lease counts remain available independently.</p></div>
+            <div><h3>Median rent</h3><p>The map, price position, rent rankings and trends use HDB’s published quarterly whole-flat medians in S$ per month. Individual leases drive coverage and percentiles. See the audit below.</p></div>
+            <div><h3>Budget coverage</h3><p>Divide leases at or below budget by all leases for that town, flat type and quarter. Sengkang, 4-room, 2025 Q4 at S$3,300 → 202 / 270 = 74.8%. Counts use actual rents, not bin midpoints.</p></div>
+            <div><h3>Curves and shading</h3><p>Percentile p uses sorted observation ceil(p × n), counting from one. Ties enter together. The trend band covers the middle half for A. Chapter 5 looks for an above-budget median with at least 10% coverage.</p></div>
+            <div><h3>Sample size</h3><p>* marks 1–29 leases in a quarter or either endpoint of a change (186 of 494 populated cells). Empty cells have no coverage estimate. Annual activity uses 1–199, 200–499 and 500+ approvals for thin, moderate and active markets.</p></div>
+            <div><h3>Stability &amp; change</h3><p>Growth is (Q4 median ÷ Q1 median − 1) × 100%. QoQ compares consecutive medians and reverts to Rent in Q1. Spread is the range of available quarterly medians. Relative to their mean, ≤1.5% is very stable, up to 4% shows some swings and above 4% is volatile.</p></div>
+            <div><h3>Geographic matching</h3><p>We use one linear projection for towns and facilities. Central and Kallang/Whampoa do not match planning areas. Station exits are grouped by station name. Displaced map markers use leader lines to show their original locations.</p></div>
+            <div><h3>Limitations</h3><p>Approved rents reflect past declarations, not available homes or forecasts. Distances ignore walking routes. Census figures describe residents, not neighbourhood suitability. Population and rental data refer to different years.</p></div>
+            </div><details><summary>Median audit · <span id="auditCount"></span></summary>
+            <p>Lower and upper are the middle rents. Recomputed averages them. Nine gaps are within S$5. Six exceed S$50. The gaps are S$100 in Ang Mo Kio, Central (Q2 and Q3) and Kallang/Whampoa, S$150 in Clementi and S$80 in Hougang. The files do not establish the cause. * Fewer than 30 leases.</p>
+            <div class="scrollTable" tabindex="0"><table><thead><tr><th>Town and quarter</th><th>n</th><th>Published</th><th>Lower</th><th>Upper</th><th>Recomputed</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+        </details></div>
+      </details>
+      <footer><p>2025 HDB rental approvals · Singapore · <a href="#methodCard">Data sources, definitions and limitations</a></p></footer>
+    </main>
+    <button id="returnGuide" class="btn" hidden>Back to guide ↑</button>
+    <script src="places.js"></script>
+    <script src="leases.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
